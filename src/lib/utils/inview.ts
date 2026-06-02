@@ -1,7 +1,8 @@
-const observers = new Map<number, IntersectionObserver>();
+const observers = new Map<string, IntersectionObserver>();
 
-function getObserver(threshold: number): IntersectionObserver {
-	let observer = observers.get(threshold);
+function getObserver(threshold: number, rootMargin: string): IntersectionObserver {
+	const key = `${threshold}|${rootMargin}`;
+	let observer = observers.get(key);
 	if (!observer) {
 		observer = new IntersectionObserver(
 			(entries) => {
@@ -12,16 +13,20 @@ function getObserver(threshold: number): IntersectionObserver {
 					}
 				});
 			},
-			{ threshold }
+			{ threshold, rootMargin }
 		);
-		observers.set(threshold, observer);
+		observers.set(key, observer);
 	}
 	return observer;
 }
 
-export function inview(node: HTMLElement, params: { threshold?: number } = {}) {
-	const threshold = params.threshold ?? 0.15;
-	const observer = getObserver(threshold);
+export function inview(
+	node: HTMLElement,
+	params: { threshold?: number; rootMargin?: string } = {}
+) {
+	const threshold = params.threshold ?? 0;
+	const rootMargin = params.rootMargin ?? '0px 0px -10% 0px';
+	const observer = getObserver(threshold, rootMargin);
 
 	observer.observe(node);
 
